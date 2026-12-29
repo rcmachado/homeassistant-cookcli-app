@@ -4,6 +4,7 @@ declare app_hostname
 declare app_port
 declare url_prefix
 declare recipes_dir
+declare -a cors_args=()
 
 app_slug="$(bashio::app.slug)"
 app_hostname="$(bashio::app.hostname)"
@@ -14,9 +15,13 @@ url_prefix="$(bashio::app.ingress_url)"
 
 recipes_dir="/app_configs/${app_slug}/recipes"
 
+if [[ -n "${cors_origin}" ]]; then
+  cors_args+=(--cors-origin "${cors_origin}")
+fi
+
 bashio::log.info "Starting cook server on port ${app_port}"
 
 exec /cook server "${recipes_dir}" --host --port ${app_port} \
   --url-prefix "${url_prefix}" \
   --proxy-strips-prefix \
-  --cors-origin "${cors_origin}"
+  "${cors_args[@]}"
